@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our Atlanta House</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, practical, a couple planning a house together; expert notes without jargon.
+   IDEA: a Japanese hardware-store shelf tag + a cork pinboard: indigo noren band, tags with pip ratings.
+   PICTURE: ideas tab opens on a quality-vs-efficiency matrix of numbered chips; board tab is the board itself.
+   COLOUR and TYPE: white washi ground, ai-iro indigo dominant, sumi ink, shu vermillion accent. Zen Kaku Gothic New.
+   LAYOUT: full-width indigo band with tabs; matrix + top picks; filterable tag list; masonry board with add panel. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10141b);--paper:light-dark(#f5f4f0,#181e28);--ink:light-dark(#1b1d22,#e9e7e1);--mute:light-dark(#5d6170,#9ea4b3);
+--ai:light-dark(#22406c,#1c3459);--ai2:light-dark(#3d5f94,#8fb2e6);--aiPale:light-dark(#e3e9f3,#22304a);--shu:light-dark(#cf3f26,#ff7a5c);--line:light-dark(#dcdad3,#2b3342)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--ai);color:#f3f1ea;padding:clamp(22px,3.5vw,44px) max(5vw,16px) 0}
+header h1{font-size:clamp(32px,5vw,50px);font-weight:900}
+header p{max-width:62ch;margin:10px 0 0;color:#cfd8e8}
+nav{display:flex;gap:4px;margin-top:22px;flex-wrap:wrap}
+nav a{color:#f3f1ea;text-decoration:none;padding:12px 18px;border-radius:10px 10px 0 0;font-weight:700;min-height:44px}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.view[hidden]{display:none}
+.lede{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+@media(max-width:900px){.lede{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:clamp(24px,3vw,32px);font-weight:900;margin-bottom:8px}
+.sub{color:var(--mute);margin:0 0 16px;max-width:70ch}
+.mx{display:grid;grid-template-columns:28px repeat(5,minmax(0,1fr));gap:4px;font-size:13px}
+.mx .c{background:var(--paper);border-radius:8px;min-height:74px;padding:5px;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start}
+.mx .c.hot{background:var(--aiPale)}
+.mx .ax{display:flex;align-items:center;justify-content:center;color:var(--mute);font-weight:700}
+.chip{border:0;font:inherit;font-size:13px;font-weight:700;padding:3px 7px;border-radius:6px;cursor:pointer;color:#fff;background:var(--ai2);line-height:1.3}
+.chip.d2{background:var(--ai2)}.chip.d1{background:#6d8fbf}.chip.d3{background:var(--ai)}.chip.d4,.chip.d5{background:var(--shu)}
+:root[data-theme=dark] .chip.d3{background:#4a6ea6}
+.axl{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin:6px 0 0 32px}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.picks{background:var(--paper);border-radius:14px;padding:20px 22px}
+.picks ol{margin:8px 0 0;padding-left:22px}.picks li{margin:7px 0}
+.picks b{font-weight:700}.picks a{color:var(--ai2)}
+.note{font-size:14px;color:var(--mute);margin-top:14px}
+.note a,.card a,.tag a{color:var(--ai2)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 18px}
+select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+.pill{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:500;border-radius:99px;padding:8px 14px;min-height:44px;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--ai);border-color:var(--ai);color:#fff}
+.tags{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
+.tag{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;background:var(--bg);scroll-margin-top:20px}
+.tag.flash{border-color:var(--shu)}
+.tag h3{font-size:19px;font-weight:700}
+.tag .jp{color:var(--mute);font-size:14px}
+.tag .n{color:var(--shu);font-weight:900;margin-right:6px}
+.tag p{margin:0;font-size:15px}
+.tag .atl{background:var(--paper);border-radius:8px;padding:8px 10px;font-size:14px}
+.tag .atl b{color:var(--ai2)}
+.rate{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px;color:var(--mute);align-items:center}
+.pips{display:flex;gap:3px}.pips i{width:16px;height:8px;border-radius:2px;background:var(--line)}
+.pips.q i.on{background:var(--ai2)}.pips.e i.on{background:var(--ai)}.pips.d i.on{background:var(--shu)}
+:root[data-theme=dark] .pips.e i.on{background:#6d8fbf}
+.meta{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:auto;align-items:center}
+.meta span{white-space:nowrap}
+.meta .score{color:var(--ink);font-weight:700}
+.add{margin-left:auto;border:1.5px solid var(--ai2);color:var(--ai2);background:none;font:inherit;font-size:14px;font-weight:700;border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer}
+.add:disabled{opacity:.5;cursor:default}
+/* board */
+.bhead{display:flex;gap:16px;flex-wrap:wrap;align-items:end;justify-content:space-between}
+.addp{background:var(--paper);border-radius:16px;padding:18px;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px;margin:16px 0 22px}
+@media(max-width:640px){.addp{grid-template-columns:minmax(0,1fr)}}
+.drop{border:2px dashed var(--line);border-radius:12px;min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;color:var(--mute);font-size:14px;cursor:pointer;position:relative;overflow:hidden;background:var(--bg)}
+.drop.over{border-color:var(--shu)}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fields{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.fields .w{grid-column:1/-1}
+@media(max-width:640px){.fields{grid-template-columns:minmax(0,1fr)}}
+textarea{min-height:70px;resize:vertical}
+.go{background:var(--shu);color:#fff;border:0;font:inherit;font-weight:700;border-radius:10px;padding:10px 20px;min-height:44px;cursor:pointer}
+.go:disabled{opacity:.6}
+.how{font-size:13px;color:var(--mute);grid-column:1/-1;margin:0}
+.grid{columns:4 250px;column-gap:14px}
+.card{break-inside:avoid;margin:0 0 14px;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.card.both{border-color:var(--shu)}
+.card img{display:block;width:100%;height:auto;background:var(--paper)}
+.card .b{padding:12px 14px;display:grid;gap:6px}
+.card h3{font-size:17px;font-weight:700}
+.card p{margin:0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.card .src{font-size:13px;overflow-wrap:anywhere}
+.card .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.room{background:var(--aiPale);color:var(--ink);border-radius:6px;padding:2px 8px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.heart{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;min-height:40px}
+.heart svg{width:16px;height:16px;fill:none;stroke:var(--shu);stroke-width:2}
+.heart[aria-pressed=true] svg{fill:var(--shu)}
+.del{margin-left:auto;border:0;background:none;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;min-height:40px;padding:0 6px}
+.del.arm{color:var(--shu);font-weight:700}
+.badge{color:var(--shu);font-weight:700}
+.empty,.msg{background:var(--paper);border-radius:14px;padding:24px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+footer{color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Our Atlanta house, with a few lessons from Japan</h1>
+  <p>35 small efficiencies from Japanese homes, rated for living with them in Atlanta's hot, humid climate. Plus a shared board where we both pin ideas.</p>
+  <nav><a href="#ideas" id="t-ideas">Japan ideas</a><a href="#board" id="t-board">Our board</a></nav>
+</div></header>
+
+<main>
+<section class="view" id="v-ideas"><div class="band"><div class="wrap">
+  <div class="lede">
+    <div>
+      <h2>The best ideas are near-free and make the house nicer</h2>
+      <p class="sub">Each chip is one idea, placed by quality of life (across) and energy/water efficiency (up). Colour shows how hard it is. Tap a chip to jump to it.</p>
+      <div class="mx" id="mx" aria-label="Matrix of ideas by quality of life and efficiency"></div>
+      <div class="axl"><span>Quality of life 1 →</span><span>5</span></div><div class="note" style="margin-top:4px">Up the side: efficiency 1–5. Shaded cells are the sweet spot.</div>
+      <div class="key"><span><i style="background:#6d8fbf"></i>Easy (1)</span><span><i style="background:var(--ai2)"></i>Moderate (2)</span><span><i style="background:var(--ai)"></i>Real project (3)</span><span><i style="background:var(--shu)"></i>Major or new build (4–5)</span></div>
+    </div>
+    <aside class="picks">
+      <h3>Where I'd start in Atlanta</h3>
+      <ol id="picks"></ol>
+      <p class="note">Atlanta sits at about 34°N, close to Tokyo's 35.7°N, so Japan's eave and shading geometry carries over directly. The difference is humidity: here, getting moisture out matters as much as getting heat out. Georgia Power's <a href="https://georgiapower.com/residential/rate-plans/overnight-advantage.html">Overnight Advantage</a> plan lists 2.2¢/kWh from 11pm to 7am, 10.2¢ off-peak, 29.8¢ on summer weekday afternoons. That's what makes Japan-style night-time water heating pay off. Check the tariff for current rates and hours. The federal 25C/25D home energy credits ended after 2025, so check Georgia Power and local rebates instead.</p>
+    </aside>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <h2>All 35, rated</h2>
+  <p class="sub">Ratings are 1–5. <b>Efficiency</b> covers energy, plus water where that's the point. <b>Difficulty</b>: 1 is a weekend, 5 means designing it into the build. <b>Fit</b> = quality + efficiency + ease, out of 15.</p>
+  <div class="tools">
+    <select id="sort" aria-label="Sort by">
+      <option value="fit">Sort: best fit</option><option value="q">Quality of life</option><option value="e">Efficiency</option><option value="d">Easiest first</option><option value="n">Number</option>
+    </select>
+    <div id="cats" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    <button class="pill" id="retro" aria-pressed="false">Works as a retrofit</button>
+  </div>
+  <div class="tags" id="tags"></div>
+</div></div>
+</section>
+
+<section class="view" id="v-board" hidden><div class="band"><div class="wrap">
+  <div class="bhead">
+    <div><h2>Our board</h2><p class="sub" style="margin:0">Pin anything: Pinterest, Instagram, a photo from this trip, a product page. Heart what you like. Cards you both heart get a red border.</p></div>
+  </div>
+  <div id="bmsg"></div>
+  <form class="addp" id="addf" hidden>
+    <label class="drop" id="drop" tabindex="0"><span id="dropt">Drop, paste (Ctrl/Cmd+V) or tap to add a picture</span><input type="file" id="file" accept="image/*" hidden></label>
+    <div class="fields">
+      <input id="f-title" class="w" placeholder="What is it? (e.g. Cedar soaking tub)" maxlength="120" aria-label="Title">
+      <input id="f-url" type="url" placeholder="Link (Pinterest, product, article)" aria-label="Link">
+      <select id="f-room" aria-label="Room"></select>
+      <textarea id="f-note" class="w" placeholder="Why we like it, sizes, price…" maxlength="1000" aria-label="Note"></textarea>
+      <div class="w" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="go" id="f-go" type="submit">Pin it</button><span id="f-st" style="font-size:14px;color:var(--mute)"></span></div>
+      <p class="how">From Pinterest: open the pin, tap Share → Copy link and paste it above. Pinterest images can't load inside this page, so save or screenshot the image and add it here. On a computer, copy the image and paste it anywhere on this tab.</p>
+    </div>
+  </form>
+  <div class="tools" id="bfilt"></div>
+  <div class="grid" id="grid"></div>
+</div></div></section>
+</main>
+<footer class="band" style="padding-top:0"><div class="wrap">Ratings are my judgment calls from Japanese building practice and Atlanta's climate (IECC zone 3A, hot-humid), not measured savings. Products named are examples, not endorsements.</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const ROOMS=["Kitchen","Bath","Living","Bedrooms","Entry & laundry","Exterior & garden","Systems & energy","Style & mood"];
+const CATS=["Envelope & shade","Heating & cooling","Bath & water","Lighting & power","Kitchen & laundry","Layout"];
+// n, name, jp, cat, q, e, d, cost, when, room, what, atlanta
+const I=[
+[1,"Deep eaves on the south side","Noki (軒)",0,4,4,4,"$$","New build / addition",5,"Japanese houses use wide roof overhangs so the high summer sun never touches the glass, while low winter sun reaches deep into the room.","At Atlanta's latitude, roughly 2 ft of overhang over a south window blocks most July sun and lets December sun in. Size it to window height."],
+[2,"Outside reed screens on west windows","Sudare / yoshizu (簾・葦簀)",0,3,4,1,"$","Retrofit",5,"Bamboo or reed blinds hung outside the window stop heat before it reaches the glass, which works far better than any blind indoors.","West glass is the worst heat source here. Use exterior solar screens, roll-down exterior shades, or reed screens on a porch. Take them down in winter."],
+[3,"Green curtain on a trellis","Midori no kaaten (緑のカーテン)",0,4,3,1,"$","Retrofit",5,"A summer wall of climbing vines (classically bitter melon or morning glory) on string netting shades the windows and cools the air by evaporation.","Hyacinth bean, cypress vine, passionflower or muscadine grow fast in Atlanta summers and die back or drop leaves in winter. You can eat the bitter melon too."],
+[4,"Inner window inserts","Uchimado (内窓)",0,4,4,2,"$$","Retrofit",6,"Japan heavily subsidises a second window frame installed inside the existing one. The trapped air gap cuts heat loss, drafts, condensation and street noise, and each window takes about an hour.","This is the biggest single upgrade for an older Atlanta house with single-pane or leaky windows. Look at Indow-style inserts or interior storm windows. They also cut traffic noise a lot."],
+[5,"Resin-frame, low-E windows","Jushi sasshi (樹脂サッシ)",0,4,4,3,"$$$","Renovation / new build",5,"Japan moved from aluminium to resin frames with Low-E glass. The frames don't conduct heat and don't sweat.","Choose a low solar heat gain coefficient (SHGC around 0.25) on west and east glass and a higher one on shaded south glass. Use vinyl or fiberglass frames, not aluminium."],
+[6,"Shoji-style insulating layers","Shoji (障子)",0,3,2,1,"$","Retrofit",7,"Paper screens behind the glass add a still air layer and soften the light. Traditionally they're the inner layer of the window.","Cellular (honeycomb) shades get most of the benefit. Real shoji panels on sliders look stunning in a bedroom or tatami-style room."],
+[7,"Buffer porch zone","Engawa (縁側)",5,5,2,4,"$$$","New build / addition",5,"A covered wooden veranda between the garden and the rooms shades the walls and acts as a halfway space you live in when the weather is nice.","A deep screened porch on the south or west side is the Atlanta version, and you'll use it eight months a year. It shades the wall behind it too."],
+[8,"Genkan entry vestibule","Genkan (玄関)",5,4,2,3,"$$","Renovation",4,"A step-down entry with a door into the house: shoes come off and stay there, and outside air doesn't flow straight into the living space.","Build a mudroom vestibule off the garage or front door with shoe storage, a bench and an inner door. Less pollen and dirt indoors, and the inner door stops the air-conditioning from dumping out."],
+[9,"Sliding partitions to close off rooms","Fusuma (襖)",5,4,3,3,"$$","Renovation",2,"Rooms open up for gatherings and close off so you only heat or cool the part you're using.","Open-plan American layouts can't be zoned. Pocket doors or wide sliders between the living room and the rest of the house let you keep the open feel and still shut rooms down."],
+[10,"Cool, ventilated roof and attic","Tsūki-yane (通気屋根)",0,3,4,3,"$$","Renovation",6,"Tile roofs with a ventilated air layer keep the summer sun off the ceiling below.","Atlanta attics hit 130°F and most ducts run up there. A radiant barrier, a lighter roof and good ventilation help. Better still, seal and insulate the attic or move the ducts into conditioned space."],
+[11,"Room-by-room inverter heat pumps","Eakon (エアコン)",1,4,5,3,"$$$","Retrofit / new build",6,"Almost every Japanese room has its own small wall unit. You condition the room you're in, and inverter compressors throttle down instead of cycling on and off.","Mitsubishi, Daikin and Fujitsu sell the same systems here. Their Dry mode is great for Atlanta humidity, and cold-climate models heat easily through Atlanta winters. Ductless or short-duct units also avoid attic duct losses."],
+[12,"Circulator fans and a higher setpoint","Cool Biz 28°C",1,3,4,1,"$","Habit",6,"The government Cool Biz campaign set offices to 28°C (82°F). People use small high-velocity circulator fans to feel cooler at a higher setting.","Moving air feels 3–4°F cooler, and each degree you raise the setpoint saves a few percent of cooling. Use ceiling fans in every bedroom and a circulator in the living room."],
+[13,"Kotatsu table","Kotatsu (炬燵)",1,5,3,1,"$","Plug-in",2,"A low table with a small heater underneath and a quilt over it. It heats people, not rooms, on a few hundred watts.","Great for the den on Atlanta's 35°F January nights, and good for long game nights. Keep the thermostat low and everyone stays warm under the quilt."],
+[14,"Heat the bed, not the bedroom","Yutanpo (湯たんぽ) & denki mōfu",1,4,3,1,"$","Habit",3,"Hot-water bottles and electric under-blankets let bedrooms stay cool overnight.","Set the thermostat back 6–8°F overnight in winter and use a heated mattress pad or a water-based bed cooler/warmer."],
+[15,"Heated floor in the bathroom only","Yuka-danbō (床暖房)",1,5,2,3,"$$","Renovation",1,"Radiant floors heat from the feet up, so the air can be kept cooler.","Atlanta doesn't need whole-house radiant heat. An electric mat under bathroom tile is the comfort upgrade you'll notice every winter morning."],
+[16,"24-hour fresh-air ventilation","24-jikan kanki (24時間換気)",1,4,3,3,"$$","New build / renovation",6,"Required in Japanese homes since 2003. Tight houses get constant controlled fresh air.","Use an ERV (energy recovery ventilator) here. It brings in fresh air and transfers much of the incoming humidity back out, which matters more in Atlanta than heat recovery."],
+[17,"Bathroom heater-dryer-vent","Yokushitsu kansōki (浴室乾燥機)",2,4,2,2,"$$","Renovation",1,"A ceiling unit warms the bathroom before a bath, vents the steam and doubles as a laundry drying room.","Choose a combined heater/fan with a humidity sensor so the bathroom dries fast in muggy summers and isn't freezing in January."],
+[18,"Heat-pump water heater on a night timer","Eco Cute (エコキュート)",2,3,5,2,"$$","Retrofit at tank swap",6,"Japan's CO2 heat-pump water heaters heat a full tank overnight on cheap power at 3–4× the efficiency of an electric element.","SANCO2 uses the same CO2 heat-pump technology; Rheem and A.O. Smith make simpler models. Paired with Overnight Advantage's 2.2¢ hours, hot water gets very cheap, and the unit dehumidifies the garage as a bonus."],
+[19,"Insulated soaking tub with a lid","Ofuro (お風呂) + futa",2,5,3,3,"$$","Renovation",1,"Deep tubs with insulated walls and a lid keep water hot for hours. Everyone washes before getting in, so the family shares one tubful, and Japanese tubs can reheat it.","A deep Japanese-style tub (wood or insulated acrylic) with a fitted lid. US tubs don't reheat, so the insulation and lid do the work."],
+[20,"Wet room bathroom","Yunitto basu (ユニットバス)",2,5,1,4,"$$$","Renovation",1,"The whole bathroom is waterproof. You shower seated or standing outside the tub, then soak, and it cleans down in minutes.","The best quality-of-life upgrade from Japan. Plan it with a curbless floor, a linear drain and the tub inside the wet zone."],
+[21,"Shower head with a stop button","Tesaki stop (手元ストップ)",2,3,3,1,"$","Retrofit",1,"A button on the shower head pauses the water while you lather.","Less hot water used and no fiddling with the temperature again. A 10-minute swap."],
+[22,"Faucets that run cold in the middle","Eco single-lever",2,2,2,1,"$","Retrofit",0,"Japanese single-lever faucets give cold water in the centre position, so a quick rinse doesn't fire the water heater.","Look for cold-start faucets (Hansgrohe CoolStart and others) for the kitchen and baths."],
+[23,"Handwash sink on the toilet tank","Tearai-tsuki tank",2,2,3,1,"$","Retrofit",1,"Hand-washing water drains into the tank and becomes the next flush.","Retrofit tank-lid sinks exist, and some TOTO models have one built in. Best in a small powder room. This saves water, not power."],
+[24,"Smart bidet seat with eco heating","Washlet (ウォシュレット)",2,5,2,1,"$$","Retrofit",1,"Seats warm only when you're likely to use them (some learn your schedule), heat water on demand instead of keeping a tank hot, and the lid closes itself to hold heat.","TOTO and others sell these here. Get one with instant water heating and an eco timer, and add an outlet behind the toilet during the renovation."],
+[25,"Leftover bathwater for laundry","Furo no nokori-yu",2,1,2,5,"—","Skip",4,"Washing machines with a pump draw the bath's leftover warm water for the wash cycle.","Interesting, but skip it. US washers don't support it, and Georgia's greywater rules are aimed at irrigation, not indoor reuse."],
+[26,"Motion sensors in halls, closets, WC","Jinkan sensā (人感センサー)",3,4,2,1,"$","Retrofit",6,"Toilets, hallways and entries light themselves and switch off.","Use sensor switches in the pantry, closets, laundry, garage and powder room, and low-level night lights in halls for 2am trips."],
+[27,"Dimmable, colour-tuned ceiling lights","Shīringu raito",3,4,3,1,"$","Retrofit",3,"Japanese homes use a flush LED fixture with a remote that dims and shifts from cool daylight to warm evening light.","Use tunable-white LED fixtures in the living room and bedrooms with scenes for day and evening. Better sleep, and lights are rarely on full."],
+[28,"Kill standby power","Setsuden (節電)",3,2,2,1,"$","Habit",6,"After 2011, saving power became a national habit: switched power strips and unplugged idle electronics.","Put the TV wall, office and garage on switched strips or smart plugs. Standby is typically a few percent of a home's use."],
+[29,"Live energy display","HEMS",3,3,3,2,"$","Retrofit",6,"Net-zero-energy houses (ZEH) in Japan have a panel showing live use by circuit, and seeing it changes habits.","A circuit-level monitor in the panel (Emporia, Sense) plus the Georgia Power app. Install it during the electrical work."],
+[30,"Shift big loads to the night","Shin'ya denryoku (深夜電力)",3,3,3,1,"$","Habit",6,"All-electric Japanese homes run water heating, laundry and dishwashers overnight on cheap rates.","On Overnight Advantage, delay-start the dishwasher, laundry, water heater and EV charging to 11pm–7am. This mostly saves money; the energy saving is small."],
+[31,"Solar + battery, net-zero package","ZEH (ゼッチ)",3,3,5,4,"$$$$","New build / reroof",6,"Japan's ZEH standard pairs insulation, efficient systems and rooftop solar. Tokyo requires solar on most new homes from 2025.","Atlanta has good sun, but Georgia Power's export credit is limited and the federal credit ended. Design the roof for solar (south planes, conduit, panel space) now, and buy when the numbers work."],
+[32,"Induction cooktop","IH kukkingu hītā",4,4,3,2,"$$","Renovation",0,"All-electric Japanese kitchens use IH. It's fast, precise and easy to wipe down.","Induction keeps the kitchen cooler in summer, so the AC works less, and removes gas from indoor air. Add a 240V circuit during the renovation."],
+[33,"Multi-door fridge","Multi-door reizōko",4,3,2,1,"$$","Appliance swap",0,"Japanese fridges are split into many small compartments so you only open the one you need, and many use vacuum insulation panels.","A French-door or door-in-door model with a top Energy Star rating. Little extra cost."],
+[34,"Indoor drying room for laundry","Heya-boshi (部屋干し)",4,3,4,2,"$$","Renovation",4,"Most Japanese families hang-dry, on a balcony or in the bathroom dryer room.","Atlanta humidity defeats outdoor drying half the year. A laundry room with a ceiling rack plus a dehumidifier, or a ventless heat-pump dryer, uses roughly half the energy of a standard dryer."],
+[35,"Smaller, multi-use rooms","Washitsu (和室)",5,4,4,5,"$$$","Design decision",2,"A tatami room is the living room by day, guest room at night and tea room on weekends. Fewer square feet do more.","Conditioned floor area is the biggest energy lever you have. One flexible room (guest, office, game room) can replace two single-purpose ones."]
+].map(a=>({n:a[0],name:a[1],jp:a[2],cat:CATS[a[3]],q:a[4],e:a[5],d:a[6],cost:a[7],when:a[8],room:ROOMS[a[9]],what:a[10],atl:a[11],fit:a[4]+a[5]+(6-a[6])}));
+const PICKS=[[4,"Inner window inserts","quiet, comfort, a big efficiency gain"],[11,"Room-by-room inverter heat pumps","plus Dry mode for the humidity"],[18,"Heat-pump water heater on the overnight rate",""],[20,"Wet room bath with a soaking tub","the thing you'll miss most from Japan"],[8,"A real genkan","pollen, dirt, shoes, AC loss all handled"],[2,"Exterior shade on west glass","cheap and done in a weekend"],[34,"Indoor drying room","because Atlanta air is wet"],[24,"Eco Washlet","yes, really"]];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toastEl=$("#toast");let tt;
+function toast(m){toastEl.textContent=m;toastEl.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove("on"),2600)}
+
+// ---------- ideas ----------
+function drawMx(){
+  let h="";
+  for(let e=5;e>=1;e--){
+    h+=`<div class="ax">${e}</div>`;
+    for(let q=1;q<=5;q++){
+      const its=I.filter(i=>i.q===q&&i.e===e);
+      h+=`<div class="c${q+e>=8?" hot":""}">${its.map(i=>`<button class="chip d${i.d}" data-go="${i.n}" title="${esc(i.name)}">${i.n}</button>`).join("")}</div>`;
+    }
+  }
+  $("#mx").innerHTML=h;
+}
+drawMx();
+$("#picks").innerHTML=PICKS.map(p=>`<li><a href="#ideas" data-go="${p[0]}"><b>${esc(p[1])}</b></a>${p[2]?` — ${esc(p[2])}`:""} <span style="color:var(--mute)">#${p[0]}</span></li>`).join("");
+const st={sort:"fit",cat:null,retro:false};
+$("#cats").innerHTML=CATS.map(c=>`<button class="pill" aria-pressed="false" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+const pips=(v,k)=>`<span class="pips ${k}">${[1,2,3,4,5].map(x=>`<i class="${x<=v?"on":""}"></i>`).join("")}</span>`;
+function drawTags(){
+  let L=I.filter(i=>(!st.cat||i.cat===st.cat)&&(!st.retro||/Retrofit|Habit|Plug-in|Appliance/.test(i.when)));
+  const s=st.sort;
+  L.sort((a,b)=>s==="n"?a.n-b.n:s==="d"?a.d-b.d||b.fit-a.fit:s==="fit"?b.fit-a.fit||a.n-b.n:b[s]-a[s]||b.fit-a.fit);
+  $("#tags").innerHTML=L.map(i=>`<article class="tag" id="i${i.n}">
+    <div><h3><span class="n">${i.n}</span>${esc(i.name)}</h3><div class="jp">${esc(i.jp)} · ${esc(i.cat)}</div></div>
+    <div class="rate"><span>Quality of life</span>${pips(i.q,"q")}<span>Efficiency</span>${pips(i.e,"e")}<span>Difficulty</span>${pips(i.d,"d")}</div>
+    <p>${esc(i.what)}</p>
+    <div class="atl"><b>In Atlanta:</b> ${esc(i.atl)}</div>
+    <div class="meta"><span class="score">Fit ${i.fit}/15</span><span>${esc(i.cost)}</span><span>${esc(i.when)}</span><button class="add" data-pin="${i.n}"${B.ready?"":" disabled"}>Add to board</button></div>
+  </article>`).join("")||`<div class="empty">Nothing matches those filters.</div>`;
+}
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]");
+  if(g){e.preventDefault();st.cat=null;st.retro=false;syncPills();drawTags();const el=$("#i"+g.dataset.go);if(el){el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1800)}return}
+  const c=e.target.closest("[data-cat]");
+  if(c){st.cat=st.cat===c.dataset.cat?null:c.dataset.cat;syncPills();drawTags();return}
+  const p=e.target.closest("[data-pin]");
+  if(p){pinIdea(+p.dataset.pin,p);return}
+});
+function syncPills(){document.querySelectorAll("[data-cat]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cat===st.cat)));$("#retro").setAttribute("aria-pressed",String(st.retro))}
+$("#retro").onclick=()=>{st.retro=!st.retro;syncPills();drawTags()};
+$("#sort").onchange=e=>{st.sort=e.target.value;drawTags()};
+
+// ---------- routing ----------
+function route(){
+  const b=location.hash==="#board";
+  $("#v-ideas").hidden=b;$("#v-board").hidden=!b;
+  $("#t-ideas").toggleAttribute("aria-current",!b);$("#t-board").toggleAttribute("aria-current",b);
+}
+addEventListener("hashchange",route);
+
+// ---------- board ----------
+const B={ready:false,db:null,user:null,uid:null,assets:null,pins:[],room:null,both:false,mine:false,img:null,names:{}};
+$("#f-room").innerHTML=ROOMS.map(r=>`<option>${esc(r)}</option>`).join("");
+const heart='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+function bmsg(t){$("#bmsg").innerHTML=t?`<div class="msg">${esc(t)}</div>`:""}
+function drawFilters(){
+  const counts={};B.pins.forEach(p=>counts[p.room]=(counts[p.room]||0)+1);
+  $("#bfilt").innerHTML=`<button class="pill" data-room="" aria-pressed="${!B.room}">All ${B.pins.length}</button>`+
+    ROOMS.filter(r=>counts[r]).map(r=>`<button class="pill" data-room="${esc(r)}" aria-pressed="${B.room===r}">${esc(r)} ${counts[r]}</button>`).join("")+
+    `<button class="pill" id="bboth" aria-pressed="${B.both}">Loved by both</button>`;
+}
+async function drawBoard(){
+  drawFilters();
+  const L=B.pins.filter(p=>(!B.room||p.room===B.room)&&(!B.both||lovers(p).length>=2));
+  if(!B.pins.length){$("#grid").innerHTML=`<div class="empty">Nothing pinned yet. Add a picture above, or use "Add to board" on any of the Japan ideas.</div>`;return}
+  const ids=[...new Set(B.pins.map(p=>p.by).filter(x=>x&&x!=="claude"))];
+  if(B.user&&ids.some(i=>!(i in B.names))){try{const ps=await B.user.profiles(ids);ids.forEach(i=>B.names[i]=(ps[i]&&ps[i].name)||"Someone")}catch(_){}}
+  $("#grid").innerHTML=L.map(p=>{
+    const lv=lovers(p),me=lv.includes(B.uid),url=/^https:\/\//.test(p.url||"")?p.url:"";
+    let host="";try{host=url?new URL(url).hostname.replace(/^www\./,""):""}catch(_){}
+    const who=p.by==="claude"?"From the Japan list":(B.names[p.by]||"Someone");
+    return `<article class="card${lv.length>=2?" both":""}">
+      ${p.img?`<img src="/_blob/${esc(p.img)}" alt="${esc(p.title||"Pinned picture")}" loading="lazy">`:""}
+      <div class="b">
+        ${p.title?`<h3>${esc(p.title)}</h3>`:""}
+        ${p.note?`<p>${esc(p.note)}</p>`:""}
+        ${url?`<a class="src" href="${esc(url)}" target="_blank" rel="noopener">${esc(host||"Open link")}</a>`:""}
+        <div class="row"><span class="room">${esc(p.room||"Style & mood")}</span><span>${esc(who)}</span>${lv.length>=2?'<span class="badge">Both</span>':""}</div>
+        <div class="row"><button class="heart" data-love="${esc(p.id)}" aria-pressed="${me}" aria-label="Heart">${heart}${lv.length||""}</button>
+        ${B.canWrite?`<button class="del" data-del="${esc(p.id)}">Remove</button>`:""}</div>
+      </div></article>`}).join("")||`<div class="empty">No pins match.</div>`;
+}
+const lovers=p=>Object.keys(p.loves||{}).filter(k=>p.loves[k]===true);
+document.addEventListener("click",async e=>{
+  const r=e.target.closest("[data-room]");if(r){B.room=r.dataset.room||null;drawBoard();return}
+  if(e.target.closest("#bboth")){B.both=!B.both;drawBoard();return}
+  const l=e.target.closest("[data-love]");
+  if(l){const p=B.pins.find(x=>x.id===l.dataset.love);if(!p||!B.uid)return;const on=!lovers(p).includes(B.uid);l.disabled=true;
+    try{await B.db.doc("pins/"+p.id).update({loves:{[B.uid]:on}})}catch(err){toast("Couldn't save that heart. Try again.")}l.disabled=false;return}
+  const d=e.target.closest("[data-del]");
+  if(d){if(!d.classList.contains("arm")){d.classList.add("arm");d.textContent="Tap again to remove";setTimeout(()=>{d.classList.remove("arm");d.textContent="Remove"},3000);return}
+    try{await B.db.doc("pins/"+d.dataset.del).delete();toast("Removed")}catch(_){toast("Couldn't remove it.")}}
+});
+async function shrink(file){
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type))return file;
+  try{const bmp=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));if(k===1&&file.size<1.5e6)return file;
+    const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    return await new Promise(res=>c.toBlob(b=>res(b||file),"image/jpeg",.85))}catch(_){return file}
+}
+function setImg(f){
+  if(!f||!/^image\//.test(f.type))return;
+  if(!B.assets){toast("Picture uploads need editor access. Ask the owner to share it with you as an Editor.");return}
+  B.img=f;const u=URL.createObjectURL(f);$("#drop").querySelector("img")?.remove();
+  const im=document.createElement("img");im.src=u;im.alt="Picture to pin";$("#drop").appendChild(im);
+}
+$("#drop").addEventListener("click",e=>{if(e.target.tagName!=="INPUT"){e.preventDefault();$("#file").click()}});
+$("#drop").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#file").click()}});
+$("#file").onchange=e=>setImg(e.target.files[0]);
+["dragover","dragenter"].forEach(t=>$("#drop").addEventListener(t,e=>{e.preventDefault();$("#drop").classList.add("over")}));
+["dragleave","drop"].forEach(t=>$("#drop").addEventListener(t,()=>$("#drop").classList.remove("over")));
+$("#drop").addEventListener("drop",e=>{e.preventDefault();setImg(e.dataTransfer.files[0])});
+document.addEventListener("paste",e=>{
+  if($("#v-board").hidden||$("#addf").hidden)return;
+  const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith("image/"));
+  if(it){e.preventDefault();setImg(it.getAsFile());toast("Picture added. Fill in the rest and press Pin it.")}
+});
+$("#addf").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const title=$("#f-title").value.trim(),note=$("#f-note").value.trim();let url=$("#f-url").value.trim();
+  if(url&&!/^https?:\/\//.test(url))url="https://"+url;
+  if(!title&&!note&&!url&&!B.img){toast("Add a picture, link or note first.");return}
+  const go=$("#f-go");go.disabled=true;$("#f-st").textContent=B.img?"Uploading picture…":"Saving…";
+  try{
+    let img=null;
+    if(B.img){const a=await B.assets.upload(await shrink(B.img));img=a.id}
+    await B.db.collection("pins").add({title,note,url:url.replace(/^http:/,"https:"),room:$("#f-room").value,img,by:B.uid,at:Date.now(),loves:{}});
+    $("#addf").reset();B.img=null;$("#drop").querySelector("img")?.remove();$("#f-st").textContent="";toast("Pinned");
+  }catch(err){$("#f-st").textContent=err&&err.code==="quota_exceeded"?"The board is full. Remove some pins first.":"Couldn't pin that. Try again."}
+  go.disabled=false;
+});
+async function pinIdea(n,btn){
+  if(!B.ready)return;const i=I.find(x=>x.n===n);btn.disabled=true;
+  if(B.pins.some(p=>p.idea===n)){toast("Already on the board");btn.disabled=false;return}
+  try{await B.db.collection("pins").add({title:i.name,note:i.what+"\n\nAtlanta: "+i.atl,url:"",room:i.room,img:null,by:B.uid,at:Date.now(),loves:{[B.uid]:true},idea:n});toast("Added to our board")}
+  catch(_){toast("Couldn't add it. Try again.")}
+  btn.disabled=false;
+}
+async function boot(){
+  bmsg("Loading the board…");
+  const [db,user,assets]=await Promise.all([claude.use("db"),claude.use("user"),claude.use("assets")]);
+  if(!db){bmsg("The shared board needs you signed in to Claude with access to this page. The Japan list works without it.");return}
+  B.db=db;B.user=user;B.assets=assets;
+  B.uid=user?await user.id():null;
+  const cw=user?await user.can("data.write"):null;B.canWrite=cw!==false&&!!B.uid;
+  if(B.canWrite){$("#addf").hidden=false;B.ready=true;drawTags()}
+  if(!assets){$("#dropt").textContent="Pictures need Editor access. You can still pin links and notes."}
+  const timer=setTimeout(()=>bmsg("Can't reach the board yet. It'll appear when the connection comes back."),10000);
+  db.collection("pins").orderBy("at","desc").limit(600).onSnapshot(s=>{
+    if(!s.metadata.fromCache){clearTimeout(timer)}bmsg(B.canWrite?"":"You can view this board. Ask the owner for Editor access to add to it.");
+    B.pins=s.docs.map(d=>({id:d.id,...d.data()}));drawBoard();
+  },err=>{clearTimeout(timer);bmsg(err.code==="revoked"?"":"The board stopped updating. Reload the page to reconnect.")});
+}
+route();drawTags();
+if(window.claude&&claude.use)boot();else bmsg("The shared board only works when this page is opened in Claude. The Japan list works anywhere.");
+}
+</script>
+</body>
+</html>
